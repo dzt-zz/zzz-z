@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>周彤 · AIGC 数字资源开发 个人作品集</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<style>
+/* SECTION: 字体与重置 -------------------------------------------------
+   全站中文字体栈（系统字体，不依赖外链） */
+:root{
+  --ff:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC","Source Han Sans SC","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  --ink:#f4f7fb;
+  --mute:#a7aeb9;
+  --cyan:#63e6ff;
+  --line:rgba(255,255,255,.10);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#020204;overflow:hidden}
+body{
+  font-family:var(--ff);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  font-feature-settings:"tnum" 0;
+}
+a{text-decoration:none;color:inherit}
+img{display:block;border:0}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:rgba(99,230,255,.28)}
+
+/* SECTION: 背景舞台（星域 + 蓝色光带，始终静止） --------------------- */
+.bg{position:fixed;inset:0;z-index:0;
+  background:
+    linear-gradient(180deg,
+      rgba(25,127,255,0) 34%,
+      rgba(25,127,255,.042) 54%,
+      rgba(25,127,255,.055) 70%,
+      rgba(25,127,255,.028) 100%),
+    #020204}
+.stars{position:fixed;left:0;top:0;width:1px;height:1px;border-radius:50%;background:#fff;z-index:0}
+
+/* SECTION: 导航（固定玻璃胶囊，模块切换入口） ------------------------- */
+.nav{position:fixed;left:50%;translate:-50% 0;top:clamp(8px,1.6vh,16px);z-index:80;
+  display:flex;align-items:center;gap:18px;
+  width:min(1080px,calc(100% - 28px));height:62px;padding:0 12px 0 20px;border-radius:32px;
+  background:rgba(255,255,255,.045);border:1px solid var(--line);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 18px 44px rgba(0,0,0,.35)}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.mark{width:26px;height:26px;filter:drop-shadow(0 0 6px rgba(60,224,255,.75));flex:0 0 auto}
+.brandTxt{display:flex;flex-direction:column;line-height:1}
+.brandTxt .kick{font-size:9px;letter-spacing:.24em;color:#fff;opacity:.75}
+.brandTxt .name{font-size:17px;font-weight:800;letter-spacing:.04em;margin-top:4px}
+.links{display:flex;align-items:center;gap:4px;margin-left:auto}
+.links a{position:relative;font-size:13px;font-weight:500;color:rgba(255,255,255,.78);
+  padding:9px 11px;border-radius:20px;transition:color .22s,background .22s}
+.links a:hover{color:#fff;background:rgba(255,255,255,.06)}
+.links a.on{color:#fff}
+.links a.on::after{content:"";position:absolute;left:50%;bottom:2px;translate:-50% 0;
+  width:16px;height:2px;border-radius:2px;background:var(--cyan);
+  box-shadow:0 0 8px rgba(99,230,255,.8)}
+.nav .btn{flex:0 0 auto;width:118px;height:40px;border-radius:14px;font-size:13.5px}
+.burger{display:none;position:absolute;right:9px;top:9px;width:44px;height:44px;
+  border-radius:14px;place-content:center;gap:5px;-webkit-tap-highlight-color:transparent}
+.burger span{display:block;width:19px;height:1.6px;border-radius:2px;background:rgba(255,255,255,.92);
+  transition:transform .28s cubic-bezier(.4,0,.2,1),opacity .18s}
+.nav.open .burger span:nth-child(1){transform:translateY(6.6px) rotate(45deg)}
+.nav.open .burger span:nth-child(2){opacity:0}
+.nav.open .burger span:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+.burger:focus-visible{outline:2px solid rgba(120,225,255,.7);outline-offset:2px}
+.navmenu{display:contents}
+@media (max-width:980px){
+  .nav{padding:0 12px 0 16px}
+  .burger{display:grid}
+  .nav .btn{display:none}
+  .navmenu{display:block;position:absolute;left:0;right:0;top:70px;padding:12px;
+    border-radius:22px;border:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(11,15,22,.985),rgba(7,10,16,.99));
+    -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+    box-shadow:0 26px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05);
+    opacity:0;visibility:hidden;transform:translateY(-8px);
+    transition:opacity .24s ease,transform .28s cubic-bezier(.4,0,.2,1),visibility .28s}
+  .nav.open .navmenu{opacity:1;visibility:visible;transform:none}
+  .links{display:flex;flex-direction:column;align-items:stretch;gap:2px;margin-left:0}
+  .links a{font-size:15.5px;padding:12px 14px;border-radius:12px}
+  .links a.on{background:rgba(99,230,255,.10)}
+  .links a.on::after{display:none}
+}
+
+/* SECTION: 发光按钮（沿用原版青蓝光池契约） --------------------------- */
+.btn{display:grid;place-items:center;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(to top,
+    #9ad9ec 1px,#89dff0 2px,#79e0f1 3px,#61daef 4px,#3ec8e4 5px,#14a8c6 6px,
+    #0596b3 7px,#038aa8 8px,#047796 9px,#006180 10px,#025066 12px,#0a4f5e 13px,
+    #04465a 14px,#073746 16px,#0a2a37 18px,#0d212e 20px,#0f1824 24px,
+    #0a121e 30px,#0a111d 34px,#0a111d 100%);
+  box-shadow:
+    inset 0 3px 3px -2px rgba(180,228,255,.10),
+    inset 1px 0 0 rgba(255,255,255,.09),
+    inset -1px 0 0 rgba(255,255,255,.09),
+    0 1px 0 rgba(152,218,234,.38),
+    1px 0 0 rgba(152,218,234,.17),
+    -1px 0 0 rgba(152,218,234,.17),
+    0 0 8px rgba(60,190,235,.10),
+    0 2px 5px -3px rgba(90,220,255,.45);
+  transition:transform .25s,box-shadow .25s,filter .25s}
+.btn::before{content:"";position:absolute;left:22%;right:38%;top:0.8px;height:1.9px;z-index:1;
+  filter:blur(.55px);
+  background:linear-gradient(90deg,rgba(120,225,255,0) 0%,rgba(120,225,255,.58) 34%,
+    rgba(160,240,255,.74) 50%,rgba(120,225,255,.58) 66%,rgba(120,225,255,0) 100%)}
+.btn::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+  background:
+    linear-gradient(90deg,rgba(200,245,255,.70),rgba(200,245,255,0) 13px),
+    linear-gradient(270deg,rgba(200,245,255,.70),rgba(200,245,255,0) 13px);
+  -webkit-mask:linear-gradient(to top,#000 0,#000 6px,rgba(0,0,0,.40) 12px,
+    rgba(0,0,0,.15) 18px,rgba(0,0,0,.09) 24px,rgba(0,0,0,.02) 30px,rgba(0,0,0,.02) 100%);
+  mask:linear-gradient(to top,#000 0,#000 6px,rgba(0,0,0,.40) 12px,
+    rgba(0,0,0,.15) 18px,rgba(0,0,0,.09) 24px,rgba(0,0,0,.02) 30px,rgba(0,0,0,.02) 100%)}
+.btn span{position:relative;z-index:2;display:block;line-height:1;text-shadow:0 1px 2px rgba(0,20,30,.5)}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.12);
+  box-shadow:inset 0 1px 0 rgba(200,245,255,.6),inset 1px 0 0 rgba(170,225,255,.35),
+    inset -1px 0 0 rgba(170,225,255,.35),0 6px 22px rgba(20,180,225,.55)}
+.btn.ghost{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.btn.ghost::before,.btn.ghost::after{display:none}
+.btn.ghost:hover{box-shadow:0 6px 22px rgba(20,180,225,.25);border-color:rgba(120,225,255,.5)}
+
+/* SECTION: 模块切换系统（5 个全屏模块） ------------------------------ */
+.views{position:fixed;inset:0;z-index:10}
+.panel{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
+  padding:clamp(84px,12vh,108px) 0 24px;
+  opacity:0;visibility:hidden;translate:0 26px;
+  transition:opacity .5s ease,translate .6s cubic-bezier(.16,1,.3,1),visibility .6s}
+.panel.active{opacity:1;visibility:visible;translate:0 0}
+.wrap{width:min(1120px,calc(100% - 40px));margin:0 auto;position:relative}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.24em;
+  color:var(--cyan);font-weight:600}
+.kicker::before{content:"";width:18px;height:1px;background:rgba(99,230,255,.7)}
+h2{font-size:clamp(28px,4.4vw,44px);font-weight:800;letter-spacing:.01em;line-height:1.15;margin-top:10px}
+.pdesc{margin-top:12px;color:var(--mute);font-size:clamp(13.5px,1.5vw,15px);line-height:1.8;max-width:620px}
+.phead{margin-bottom:clamp(16px,2.6vh,26px)}
+
+/* 右侧模块指示点 */
+.dots{position:fixed;right:18px;top:50%;translate:0 -50%;z-index:70;display:flex;flex-direction:column;gap:14px}
+.dots button{width:22px;height:22px;display:grid;place-items:center;border-radius:50%}
+.dots button i{display:block;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.28);
+  transition:background .25s,transform .25s,box-shadow .25s}
+.dots button.on i{background:var(--cyan);transform:scale(1.35);box-shadow:0 0 10px rgba(99,230,255,.8)}
+.dots button:focus-visible{outline:2px solid rgba(120,225,255,.7)}
+@media (max-width:860px){.dots{display:none}}
+
+/* SECTION: 01 首屏主视觉 ---------------------------------------------- */
+/* 首屏 Hero：16:9 横版头图铺满右侧，左侧为深色留白区承载标题 */
+#home{overflow:hidden}
+.heroArt{position:absolute;inset:0;z-index:0;pointer-events:none}
+.heroArt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:74% 30%}
+.heroArt::after{content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(90deg,#020204 0%,rgba(2,2,4,.97) 24%,rgba(2,2,4,.88) 40%,rgba(2,2,4,.42) 58%,rgba(2,2,4,.06) 78%,rgba(2,2,4,.30) 100%),
+    linear-gradient(180deg,rgba(2,2,4,.55) 0%,rgba(2,2,4,0) 20%,rgba(2,2,4,0) 65%,rgba(2,2,4,.88) 100%)}
+.heroWrap{position:relative;z-index:2;text-align:left;display:flex;flex-direction:column;align-items:flex-start;
+  justify-content:center;min-height:calc(100vh - 172px);padding-bottom:clamp(40px,6vh,70px);padding-top:clamp(6px,2vh,20px)}
+.heroWrap .ctaRow{justify-content:flex-start}
+.heroWrap .stats{justify-content:flex-start}
+.badge{display:inline-flex;align-items:center;gap:10px;height:38px;padding:0 16px 0 12px;
+  border-radius:19px;border:1px solid rgba(255,255,255,.13);
+  background:linear-gradient(to top,rgba(190,225,255,.16) 0px,rgba(190,225,255,.07) 6px,rgba(255,255,255,.02) 14px);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  font-size:12.5px;color:rgba(255,255,255,.92)}
+.badge i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(to top,#46afc8 0px,#0b859d 5px,#004e66 9px,#012c3d 14px,#061125 20px,#060d16 26px);
+  box-shadow:inset 1px 0 0 rgba(150,220,250,.40),inset -1px 0 0 rgba(150,220,250,.52),0 3px 8px -5px rgba(90,220,255,.6)}
+.badge i svg{width:12px;height:14px}
+.badge b{font-weight:500}
+h1{margin-top:clamp(18px,3vh,28px);font-size:clamp(34px,6.6vw,66px);font-weight:800;
+  line-height:1.16;letter-spacing:.015em;
+  text-shadow:0 0 40px rgba(130,180,255,.22)}
+h1 .accent{color:#fff;background:linear-gradient(180deg,#fff 30%,var(--cyan));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.heroSub{margin-top:clamp(14px,2.4vh,20px);max-width:560px;color:var(--mute);
+  font-size:clamp(13.5px,1.5vw,15.5px);line-height:1.9}
+.heroSub b{color:#fff;font-weight:600}
+.ctaRow{display:flex;gap:12px;margin-top:clamp(20px,3.4vh,30px);flex-wrap:wrap;justify-content:center}
+.ctaRow .btn{width:auto;min-width:164px;height:52px;padding:0 26px;border-radius:14px;font-size:15.5px;font-weight:500}
+.stats{display:flex;gap:clamp(26px,5vw,64px);margin-top:clamp(22px,3.8vh,36px);flex-wrap:wrap;justify-content:center}
+.stats > div{text-align:center}
+.stats b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:800;letter-spacing:.01em}
+.stats span{display:block;margin-top:5px;font-size:11.5px;color:var(--mute);letter-spacing:.12em}
+.hint{position:absolute;left:50%;bottom:16px;translate:-50% 0;font-size:11.5px;color:rgba(255,255,255,.42);
+  letter-spacing:.1em;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.hint kbd{font-family:inherit;font-size:10.5px;padding:2px 6px;border-radius:5px;
+  border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.7)}
+.heroRing{position:absolute;left:0;right:0;bottom:-6px;height:200px;pointer-events:none;z-index:1}
+.heroRing .ring{position:absolute;inset:0;perspective:891px;
+  perspective-origin:50% calc(100% + 262px);transform-style:preserve-3d}
+.heroRing .card{top:168px}
+
+/* SECTION: 3D 环轮与卡片 --------------------------------------------- */
+.ring{position:absolute;inset:0;perspective:891px;transform-style:preserve-3d;pointer-events:none}
+.card{position:absolute;left:50%;top:250px;width:140px;height:320px;
+  margin:-160px 0 0 -70px;border-radius:14px;overflow:hidden;background:#0d1117;
+  box-shadow:0 24px 46px rgba(0,0,0,.6),0 3px 8px rgba(0,0,0,.5);
+  backface-visibility:hidden;will-change:transform;pointer-events:auto;cursor:pointer}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .scrim{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(4,8,16,0) 42%,rgba(4,8,16,.88) 78%)}
+.card .edge{position:absolute;inset:0;border-radius:14px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.15),inset 0 16px 30px rgba(255,255,255,.05)}
+.card.broken img{display:none}
+.card .ctag{position:absolute;left:10px;top:10px;font-size:9px;letter-spacing:.14em;
+  padding:4px 8px;border-radius:20px;background:rgba(6,10,18,.55);
+  border:1px solid rgba(255,255,255,.22);color:#e9f6ff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.card .cname{position:absolute;left:12px;right:12px;bottom:14px;font-size:13.5px;font-weight:700;
+  line-height:1.4;letter-spacing:.02em;color:#fff}
+.card .cidx{position:absolute;right:12px;bottom:14px;font-size:10px;color:rgba(255,255,255,.55);letter-spacing:.08em}
+
+/* SECTION: 02 作品案例 ------------------------------------------------ */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{font-size:12.5px;padding:8px 15px;border-radius:20px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.03);color:rgba(255,255,255,.78);transition:all .22s}
+.chip:hover{color:#fff;border-color:rgba(120,225,255,.45)}
+.chip.on{background:rgba(99,230,255,.13);border-color:rgba(99,230,255,.55);color:#fff;
+  box-shadow:0 0 16px rgba(60,190,235,.18)}
+.worksStage{position:relative;height:clamp(300px,42vh,470px);margin:0 -8px;overflow:visible}
+.worksStage .ring{perspective-origin:50% calc(100% + 102px)}
+.caseBar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:6px;padding:12px 14px;border-radius:18px;
+  border:1px solid var(--line);background:rgba(255,255,255,.035);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.arrow{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);
+  transition:all .22s;font-size:16px;line-height:1}
+.arrow:hover{border-color:rgba(120,225,255,.6);background:rgba(99,230,255,.12);translate:0 -1px}
+.arrow:focus-visible{outline:2px solid rgba(120,225,255,.7)}
+.caseInfo{flex:1 1 auto;min-width:0;text-align:center}
+.caseInfo b{font-size:10.5px;letter-spacing:.2em;color:var(--cyan)}
+.caseInfo h3{font-size:clamp(15px,1.8vw,19px);font-weight:700;margin-top:5px;letter-spacing:.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.caseInfo span{display:block;margin-top:5px;font-size:11.5px;color:var(--mute);letter-spacing:.06em}
+
+/* SECTION: 03 关于我 ------------------------------------------------ */
+.aboutGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3.4vw,44px);align-items:start}
+.profile{display:flex;align-items:center;gap:18px}
+.avatar{flex:0 0 auto;width:88px;height:88px;border-radius:26px;display:grid;place-items:center;
+  background:radial-gradient(120% 120% at 20% 10%,rgba(99,230,255,.55),rgba(12,24,52,.9) 62%,#0a111d);
+  border:1px solid rgba(150,225,255,.35);
+  box-shadow:inset 0 0 24px rgba(80,200,255,.25),0 14px 30px rgba(0,0,0,.45)}
+.avatar span{font-size:34px;font-weight:800;letter-spacing:.02em}
+.pname{font-size:clamp(22px,2.6vw,28px);font-weight:800;letter-spacing:.03em}
+.prole{margin-top:6px;font-size:13px;color:var(--cyan);letter-spacing:.1em}
+.pbio{margin-top:18px;font-size:14px;line-height:1.95;color:#c6ccd6}
+.infoList{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.infoList div{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.infoList span{display:block;font-size:10.5px;letter-spacing:.14em;color:var(--mute)}
+.infoList b{display:block;margin-top:6px;font-size:13.5px;font-weight:600}
+.timeline{position:relative;padding-left:22px}
+.timeline::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1px;
+  background:linear-gradient(180deg,rgba(99,230,255,.6),rgba(99,230,255,.05))}
+.tlItem{position:relative;padding:0 0 20px}
+.tlItem:last-child{padding-bottom:0}
+.tlItem::before{content:"";position:absolute;left:-21px;top:7px;width:7px;height:7px;border-radius:50%;
+  background:var(--cyan);box-shadow:0 0 10px rgba(99,230,255,.85)}
+.tlItem u{font-size:11px;letter-spacing:.16em;color:var(--cyan);text-decoration:none}
+.tlItem b{display:block;margin-top:6px;font-size:15.5px;font-weight:700;letter-spacing:.02em}
+.tlItem p{margin-top:6px;font-size:12.8px;line-height:1.75;color:var(--mute)}
+
+/* SECTION: 04 技能 ---------------------------------------------------- */
+.skillGrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,3.4vw,44px);align-items:start}
+.bars{display:flex;flex-direction:column;gap:16px}
+.barRow .barTop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.barRow b{font-size:14px;font-weight:600;letter-spacing:.03em}
+.barRow span{font-size:12.5px;color:var(--cyan);font-weight:600}
+.barTrack{height:7px;border-radius:6px;background:rgba(255,255,255,.075);overflow:hidden}
+.barFill{display:block;height:100%;width:0;border-radius:6px;
+  background:linear-gradient(90deg,#2a9fd0,#63e6ff);
+  box-shadow:0 0 12px rgba(99,230,255,.45);
+  transition:width 1s cubic-bezier(.16,1,.3,1)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tags span{font-size:12px;padding:6px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.13);
+  background:rgba(255,255,255,.035);color:rgba(255,255,255,.82);letter-spacing:.03em}
+.skillCards{display:flex;flex-direction:column;gap:12px}
+.skillCards article{padding:16px 18px;border-radius:18px;border:1px solid var(--line);
+  background:rgba(255,255,255,.032);transition:border-color .25s,translate .25s}
+.skillCards article:hover{border-color:rgba(120,225,255,.4);translate:0 -2px}
+.skillCards h4{font-size:14.5px;font-weight:700;letter-spacing:.03em;display:flex;align-items:center;gap:8px}
+.skillCards h4 i{width:6px;height:6px;border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+.skillCards p{margin-top:7px;font-size:12.6px;line-height:1.8;color:var(--mute)}
+
+/* SECTION: 05 联系方式 / 页脚 ---------------------------------------- */
+.contactTop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,3.4vw,44px);align-items:start}
+.bigLine{font-size:clamp(28px,4.4vw,44px);font-weight:800;line-height:1.24;letter-spacing:.015em;margin-top:10px}
+.bigLine em{font-style:normal;color:var(--cyan)}
+.contactList{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.cRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;
+  border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.032);
+  transition:border-color .25s,background .25s}
+.cRow:hover{border-color:rgba(120,225,255,.4);background:rgba(99,230,255,.05)}
+.cRow .k{font-size:10.5px;letter-spacing:.16em;color:var(--mute)}
+.cRow .v{display:block;margin-top:5px;font-size:14.5px;font-weight:600;letter-spacing:.02em}
+.copyBtn{font-size:12px;padding:8px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.05);color:#fff;transition:all .22s;flex:0 0 auto}
+.copyBtn:hover{border-color:rgba(120,225,255,.6);background:rgba(99,230,255,.14)}
+.contactCard{padding:22px;border-radius:22px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(14,20,34,.8),rgba(8,12,20,.8));
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.contactCard h4{font-size:13px;letter-spacing:.14em;color:var(--mute);font-weight:500}
+.contactCard ul{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:11px}
+.contactCard li{font-size:13px;color:#d4dae4;line-height:1.6;display:flex;gap:9px}
+.contactCard li::before{content:"";flex:0 0 auto;width:5px;height:5px;border-radius:50%;margin-top:7px;
+  background:var(--cyan);box-shadow:0 0 8px rgba(99,230,255,.8)}
+.footer{margin-top:clamp(28px,5vh,52px);padding:18px 0 6px;border-top:1px solid rgba(255,255,255,.09);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.footer .fBrand{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--mute)}
+.footer .fBrand .mark{width:20px;height:20px}
+.fnav{display:flex;gap:4px;flex-wrap:wrap}
+.fnav button{font-size:12.5px;padding:6px 11px;border-radius:12px;color:rgba(255,255,255,.72);transition:all .2s}
+.fnav button:hover{color:#fff;background:rgba(255,255,255,.06)}
+.copy{font-size:11.5px;color:rgba(255,255,255,.38);letter-spacing:.04em}
+
+/* 提示气泡 */
+.toast{position:fixed;left:50%;bottom:34px;translate:-50% 14px;z-index:120;
+  padding:10px 18px;border-radius:22px;font-size:13px;
+  background:rgba(12,20,30,.94);border:1px solid rgba(99,230,255,.45);
+  box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 18px rgba(60,190,235,.25);
+  opacity:0;visibility:hidden;transition:opacity .25s,translate .3s}
+.toast.on{opacity:1;visibility:visible;translate:-50% 0}
+
+
+/* SECTION: 新增模块样式（虚拟形象 / 履历 / 博客 / 表单 / 页脚） */
+/* 窄屏：头图改为上方 16:9 卡片，文案在其下居中 */
+@media (max-width:860px){
+  .heroArt{position:relative;inset:auto;width:100%;max-width:640px;margin:0 auto 20px;
+    border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.12);z-index:2}
+  .heroArt img{position:static;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:70% 30%}
+  .heroArt::after{display:none}
+  .heroWrap{text-align:center;align-items:center;justify-content:flex-start;min-height:0;padding-top:0;padding-bottom:clamp(26px,5vh,46px)}
+  .heroWrap .ctaRow,.heroWrap .stats{justify-content:center}
+}
+.caseDesc{margin-top:8px;font-size:12.5px;line-height:1.75;color:var(--mute);max-width:620px;
+  margin-left:auto;margin-right:auto}
+.caseTags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:9px}
+.caseTags span{font-size:11px;padding:4px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.04);color:rgba(255,255,255,.85)}
+.caseLink{display:inline-block;margin-top:10px;font-size:12px;color:var(--cyan);
+  border-bottom:1px solid rgba(99,230,255,.45);padding-bottom:2px}
+.caseLink:hover{color:#fff;border-color:#fff}
+.selfpos{margin-top:16px;padding:14px 16px;border-radius:14px;border:1px solid rgba(99,230,255,.25);
+  background:rgba(99,230,255,.06);font-size:13px;line-height:1.8;color:#d7eef7}
+.selfpos b{display:block;font-size:10.5px;letter-spacing:.16em;color:var(--cyan);margin-bottom:6px;font-weight:600}
+.subH{margin:22px 0 12px;font-size:11.5px;letter-spacing:.16em;color:var(--cyan);font-weight:600}
+.subH:first-child{margin-top:0}
+.tlItem .tlType{display:inline-block;margin-right:8px;font-size:10px;padding:2px 8px;border-radius:10px;
+  background:rgba(99,230,255,.12);border:1px solid rgba(99,230,255,.35);color:var(--cyan);vertical-align:1px}
+.expGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3.4vw,44px);align-items:start}
+.blogGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.post{position:relative;padding:18px;border-radius:20px;border:1px solid var(--line);
+  background:rgba(255,255,255,.032);text-align:left;transition:all .25s;cursor:pointer;display:block;width:100%}
+.post:hover{border-color:rgba(120,225,255,.4);translate:0 -3px;background:rgba(99,230,255,.05)}
+.post .pmeta{font-size:10.5px;letter-spacing:.14em;color:var(--cyan)}
+.post h3{margin-top:10px;font-size:16px;font-weight:700;line-height:1.5;letter-spacing:.02em}
+.post p{margin-top:9px;font-size:12.5px;line-height:1.75;color:var(--mute)}
+.post .more{display:inline-block;margin-top:12px;font-size:12px;color:#fff;opacity:.85}
+.socials{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.socials a,.socials button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);transition:all .22s}
+.socials a:hover,.socials button:hover{border-color:rgba(120,225,255,.55);background:rgba(99,230,255,.12);translate:0 -2px}
+.socials svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.contactBottom{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3.4vw,44px);
+  align-items:start;margin-top:clamp(18px,3vh,30px)}
+.cform{display:grid;gap:10px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cform input,.cform textarea{width:100%;font-family:inherit;font-size:14px;color:#fff;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.13);border-radius:12px;
+  padding:12px 14px;outline:none;transition:border-color .2s,box-shadow .2s}
+.cform textarea{min-height:96px;resize:vertical}
+.cform input:focus,.cform textarea:focus{border-color:rgba(99,230,255,.6);box-shadow:0 0 0 3px rgba(99,230,255,.12)}
+.cform input::placeholder,.cform textarea::placeholder{color:rgba(255,255,255,.36)}
+.cform .fmsg{font-size:12px;color:var(--cyan);min-height:16px;line-height:1.5}
+.cform .btn{height:46px;border-radius:12px;font-size:14.5px;width:100%}
+.toTop{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:8px 14px;border-radius:14px;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;transition:all .22s}
+.toTop:hover{border-color:rgba(120,225,255,.55);background:rgba(99,230,255,.12)}
+.socials .toTop{width:auto;height:44px;border-radius:14px;padding:0 16px;display:inline-flex;align-items:center;gap:6px}
+.modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;
+  opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.modal.on{opacity:1;visibility:visible}
+.modal .backdrop{position:absolute;inset:0;background:rgba(2,3,8,.72);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modalCard{position:relative;width:min(680px,100%);max-height:min(80vh,720px);overflow-y:auto;padding:26px;
+  border-radius:24px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(16,22,36,.98),rgba(8,12,20,.98));
+  box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modalCard .mClose{position:absolute;right:14px;top:14px;width:38px;height:38px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.16);font-size:18px;line-height:1}
+.modalCard .mClose:hover{border-color:rgba(120,225,255,.55);background:rgba(99,230,255,.12)}
+.modalCard .mMeta{font-size:10.5px;letter-spacing:.16em;color:var(--cyan)}
+.modalCard h3{font-size:clamp(19px,2.4vw,24px);font-weight:800;line-height:1.4;margin-top:10px;padding-right:40px}
+.modalCard .mBody{margin-top:16px;font-size:13.5px;line-height:1.95;color:#c6ccd6;white-space:pre-line}
+@media (max-width:860px){
+  .blogGrid{grid-template-columns:1fr}
+  .expGrid,.contactBottom{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .frow{grid-template-columns:1fr}
+  .cform input,.cform textarea{font-size:16px}
+  .modalCard{padding:22px 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .post,.socials a,.socials button,.toTop{transition:none}
+}
+
+/* SECTION: 响应式（≤860 / ≤640） ------------------------------------- */
+@media (max-width:860px){
+  .aboutGrid,.skillGrid,.contactTop{grid-template-columns:minmax(0,1fr)}
+  .worksStage{height:clamp(280px,38vh,340px)}
+  .card{width:126px;height:288px;margin:-144px 0 0 -63px;top:210px}
+  .worksStage .ring{perspective-origin:50% calc(100% + 92px)}
+}
+@media (max-width:640px){
+  .panel{padding-top:84px}
+  .infoList{grid-template-columns:1fr}
+  .footer{flex-direction:column;align-items:flex-start}
+  .caseBar{padding:10px}
+  .arrow{width:40px;height:40px}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .panel,.btn,.links a,.dots i,.chip,.arrow,.barFill{transition:none}
+}
+</style>
+</head>
+
+<body>
+<div class="bg"></div>
+<div class="stars" id="stA" aria-hidden="true"></div>
+<div class="stars" id="stB" aria-hidden="true"></div>
+
+<!-- SECTION: 导航 -->
+<nav class="nav" id="nav" aria-label="主导航">
+  <a class="brand" href="#home" data-go="0" aria-label="周彤 作品集">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+      <defs>
+        <linearGradient id="sw" x1="8" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#8ef4ff"/><stop offset=".5" stop-color="#35d8ff"/><stop offset="1" stop-color="#0a86d8"/>
+        </linearGradient>
+        <linearGradient id="sw2" x1="40" y1="10" x2="10" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#a6f7ff"/><stop offset="1" stop-color="#0f9ae0" stop-opacity=".25"/>
+        </linearGradient>
+      </defs>
+      <g transform="rotate(-32 24 24)">
+        <ellipse cx="24" cy="24" rx="18.5" ry="9.6" fill="none" stroke="url(#sw2)" stroke-width="3.1"
+                 stroke-linecap="round" stroke-dasharray="58 30" stroke-dashoffset="14"/>
+        <circle cx="41.4" cy="20.6" r="3.1" fill="#bff6ff"/>
+      </g>
+      <circle cx="24" cy="24" r="6.6" fill="url(#sw)"/>
+      <circle cx="24" cy="24" r="2.6" fill="#fff"/>
+    </svg>
+    <span class="brandTxt">
+      <span class="kick">ZHOU TONG</span>
+      <span class="name">周彤</span>
+    </span>
+  </a>
+
+  <button class="burger" id="burger" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="navmenu">
+    <span></span><span></span><span></span>
+  </button>
+
+  <div class="navmenu" id="navmenu">
+    <div class="links" id="links">
+      <a href="#home" data-go="0" class="on">首页</a>
+      <a href="#works" data-go="1">作品案例</a>
+      <a href="#about" data-go="2">关于我</a>
+      <a href="#skills" data-go="3">技能与服务</a>
+      <a href="#exp" data-go="4">经历履历</a>
+      <a href="#blog" data-go="5">博客文章</a>
+      <a href="#contact" data-go="6">联系方式</a>
+    </div>
+  </div>
+
+  <a class="btn" href="#contact" data-go="6"><span>联系我</span></a>
+</nav>
+
+<!-- 右侧模块指示点 -->
+<div class="dots" id="dots" aria-label="模块切换"></div>
+
+<!-- SECTION: 七个全屏模块 -->
+<div class="views" id="views">
+
+  <!-- 01 首屏主视觉 -->
+  <section class="panel active" id="home" aria-label="首屏主视觉">
+    <div class="heroArt">
+      <img alt="周彤的 UI/UX 设计师虚拟形象：燕麦色针织开衫，位于画面右侧，左侧为留白区" data-src="https://agent.qianwen.com/uploads/d6a16b65e5ab1635414545055b8e4533.png">
+    </div>
+
+    <div class="wrap heroWrap">
+      <div class="badge">
+        <i>
+          <svg viewBox="5 1 14 22" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M13.9 1.6 5.5 13.6a.7.7 0 0 0 .6 1.1h4.2l-1 7.7a.7.7 0 0 0 1.25.55l8.3-12.1a.7.7 0 0 0-.6-1.1h-4.2l1-7.7a.7.7 0 0 0-1.25-.55Z"
+                  fill="rgba(16,112,152,.72)" stroke="rgba(190,236,255,.6)" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </i>
+        <b>UI/UX 设计师 · 产品设计 / 界面视觉方向</b>
+      </div>
+
+      <h1>把产品想法<br>做成<span class="accent">好用的界面</span></h1>
+
+      <p class="heroSub">我是<b>数字媒体技术专业的大二学生周彤</b>，偏产品设计与界面视觉方向的 UI/UX 设计师。这份作品集既是我「AIGC 数字资源开发」课程的作业，也用于求职与接单展示，收录了 9 件 3D 角色、插画与角色设定作品。</p>
+
+      <div class="ctaRow">
+        <button class="btn" type="button" data-go="1"><span>查看作品案例</span></button>
+        <button class="btn ghost" type="button" data-go="6"><span>联系我</span></button>
+      </div>
+
+      <div class="stats">
+        <div><b>9 件</b><span>收录作品</span></div>
+        <div><b>3 类</b><span>数字资源形式</span></div>
+        <div><b>1 门</b><span>「AIGC 数字资源开发」</span></div>
+      </div>
+    </div>
+
+    <div class="hint">切换模块：点击导航 · 按 <kbd>↑</kbd> <kbd>↓</kbd> 或右侧圆点</div>
+  </section>
+
+  <!-- 02 作品案例 -->
+  <section class="panel" id="works" aria-label="作品案例">
+    <div class="wrap">
+      <header class="phead">
+        <span class="kicker">02 / 作品案例</span>
+        <h2>课程作品案例</h2>
+        <p class="pdesc">本页收录 9 件 AIGC 数字资源作品，分为 3D 角色、绘本插画与角色设定三类。左右切换查看，点击卡片也能聚焦。</p>
+      </header>
+
+      <div class="chips" id="chips" role="tablist" aria-label="作品分类">
+        <button class="chip on" type="button" data-filter="全部">全部</button>
+        <button class="chip" type="button" data-filter="3D 角色">3D 角色</button>
+        <button class="chip" type="button" data-filter="插画">插画</button>
+        <button class="chip" type="button" data-filter="角色设定">角色设定</button>
+      </div>
+
+      <div class="worksStage" id="worksStage">
+        <div class="ring" id="ringWorks"></div>
+      </div>
+
+      <div class="caseBar">
+        <button class="arrow" type="button" id="prevCase" aria-label="上一个案例">&#8249;</button>
+        <div class="caseInfo">
+          <b id="caseNo">01</b>
+          <h3 id="caseTitle">少女心事 · BJD 娃娃拼贴海报</h3>
+          <span id="caseMeta">3D 角色 / 海报拼贴</span>
+          <p class="caseDesc" id="caseDesc"></p>
+          <div class="caseTags" id="caseTags"></div>
+          <a class="caseLink" id="caseLink" href="#" target="_blank" rel="noopener">查看项目原图 &#8599;</a>
+        </div>
+        <button class="arrow" type="button" id="nextCase" aria-label="下一个案例">&#8250;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 关于我 -->
+  <section class="panel" id="about" aria-label="关于我">
+    <div class="wrap">
+      <header class="phead">
+        <span class="kicker">03 / 关于我</span>
+        <h2>你好，我是周彤</h2>
+        <p class="pdesc">数字媒体技术专业大二学生，正在系统学习「AIGC 数字资源开发」。喜欢琢磨提示词与画面细节，把脑海里的角色和场景一点点做出来。</p>
+        <div class="selfpos"><b>自我定位</b>一名偏产品设计与界面视觉方向的 UI/UX 设计师：擅长把想法拆成清晰的信息结构，再用视觉与交互呈现；同时用 AIGC 工具完成 3D 角色、插画与设定等数字资源，持续积累可展示的作品。</div>
+      </header>
+
+      <div class="aboutGrid">
+        <div>
+          <div class="profile">
+            <div class="avatar" aria-hidden="true"><span>彤</span></div>
+            <div>
+              <div class="pname">周彤</div>
+              <div class="prole">UI/UX 设计师 · 产品设计 / 界面视觉</div>
+            </div>
+          </div>
+          <p class="pbio">我是周彤，数字媒体技术专业大二在读，求职方向为 UI/UX 设计（产品设计 + 界面视觉）。这份作品集既是「AIGC 数字资源开发」课程的作业，也是我的求职与接单展示，记录了我围绕 3D 角色、绘本插画和角色设定完成的 9 件作品。</p>
+          <div class="infoList">
+            <div><span>身份</span><b>大二学生</b></div>
+            <div><span>专业</span><b>数字媒体技术</b></div>
+            <div><span>课程</span><b>AIGC 数字资源开发</b></div>
+            <div><span>作品形式</span><b>3D 角色 / 插画 / 设定</b></div>
+          </div>
+        </div>
+
+        <div class="timeline">
+          <div class="tlItem">
+            <u>课程作品集</u>
+            <b>「AIGC 数字资源开发」</b>
+            <p>围绕 AI 绘画与三维角色，完成从提示词设计、画面生成到后期整理的全流程练习。</p>
+          </div>
+          <div class="tlItem">
+            <u>创作方向</u>
+            <b>3D 角色 · 绘本插画 · 角色设定</b>
+            <p>以校园少女、童话动物和传统服饰为主题，尝试不同风格、画幅与呈现方式。</p>
+          </div>
+          <div class="tlItem">
+            <u>制作流程</u>
+            <b>提示词 → 生成 → 筛选 → 后期</b>
+            <p>先确定主体与氛围，再反复调整提示词和构图，最后挑出完成度最高的一版。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 技能与服务 -->
+  <section class="panel" id="skills" aria-label="技能与服务">
+    <div class="wrap">
+      <header class="phead">
+        <span class="kicker">04 / 技能与服务</span>
+        <h2>技能与服务</h2>
+        <p class="pdesc">从提示词到成图，每一类作品都对应一套自己的制作流程；这些能力也可以用来完成课程作业或小型创作需求。</p>
+      </header>
+
+      <div class="skillGrid">
+        <div class="bars" id="bars">
+          <h4 class="subH">设计能力</h4>
+          <div class="barRow" data-v="88"><div class="barTop"><b>AI 绘画与提示词</b><span>88%</span></div><div class="barTrack"><i class="barFill"></i></div></div>
+          <div class="barRow" data-v="84"><div class="barTop"><b>3D 角色造型设计</b><span>84%</span></div><div class="barTrack"><i class="barFill"></i></div></div>
+          <div class="barRow" data-v="82"><div class="barTop"><b>插画构图与配色</b><span>82%</span></div><div class="barTrack"><i class="barFill"></i></div></div>
+          <div class="barRow" data-v="78"><div class="barTop"><b>画面筛选与后期排版</b><span>78%</span></div><div class="barTrack"><i class="barFill"></i></div></div>
+          <h4 class="subH">技术栈与工具</h4>
+          <div class="tags">
+            <span>AI 绘画工具</span><span>提示词设计</span><span>3D 角色</span>
+            <span>绘本插画</span><span>角色三视图</span><span>海报拼贴</span><span>图像后期</span>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="subH">可承接的服务类型</h4>
+          <div class="skillCards">
+          <article>
+            <h4><i></i>3D 角色与玩偶</h4>
+            <p>完成真人写实、BJD 玩偶等不同风格的全身角色，注重穿搭层次与材质质感。</p>
+          </article>
+          <article>
+            <h4><i></i>绘本插画</h4>
+            <p>以动物与童话场景为主题的儿童绘本插画，线条圆润、配色明快温暖。</p>
+          </article>
+          <article>
+            <h4><i></i>角色三视图</h4>
+            <p>为原创服装设定输出正面、侧面、背面三视图，方便展示结构与配色细节。</p>
+          </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 经历履历 -->
+  <section class="panel" id="exp" aria-label="经历履历">
+    <div class="wrap">
+      <header class="phead">
+        <span class="kicker">05 / 经历履历</span>
+        <h2>教育与项目经历</h2>
+        <p class="pdesc">按时间线整理我的教育背景与项目经历，记录从课堂学习到作品产出的过程。</p>
+      </header>
+
+      <div class="expGrid">
+        <div class="timeline">
+          <div class="tlItem">
+            <u><span class="tlType">教育</span>至今</u>
+            <b>数字媒体技术 · 本科在读（大二）</b>
+            <p>系统学习数字媒体相关课程，重点围绕视觉设计与 AIGC 数字资源开发展开练习与项目实践。</p>
+          </div>
+          <div class="tlItem">
+            <u><span class="tlType">课程</span>本学期</u>
+            <b>「AIGC 数字资源开发」课程作品集</b>
+            <p>完成 9 件作品：4 件 3D 角色、3 件绘本插画、2 件角色三视图设定，从提示词设计到成图筛选全程独立完成。</p>
+          </div>
+          <div class="tlItem">
+            <u><span class="tlType">项目</span>2026</u>
+            <b>3D 角色系列创作</b>
+            <p>包含 BJD 娃娃拼贴海报、黑灰系少女、纯白风尚与波点名伶，尝试写实、玩偶、时尚等不同风格。</p>
+          </div>
+        </div>
+
+        <div class="timeline">
+          <div class="tlItem">
+            <u><span class="tlType">项目</span>2026</u>
+            <b>绘本插画系列</b>
+            <p>围绕动物与童话场景完成 3 幅插画：鸟巢喂食、万圣节森林、村庄小狗，练习叙事构图与色彩氛围。</p>
+          </div>
+          <div class="tlItem">
+            <u><span class="tlType">项目</span>2026</u>
+            <b>角色设定与三视图</b>
+            <p>完成新中式服饰三视图与极简灰调虚拟少女设定，梳理角色服装结构与设计说明。</p>
+          </div>
+          <div class="tlItem">
+            <u><span class="tlType">技能</span>持续积累</u>
+            <b>提示词与后期工作流</b>
+            <p>建立从提示词设计、批量生成、筛选对比到后期整理的固定流程，提高出图稳定度与完成度。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 博客 / 文章 -->
+  <section class="panel" id="blog" aria-label="博客文章">
+    <div class="wrap">
+      <header class="phead">
+        <span class="kicker">06 / 博客文章</span>
+        <h2>创作复盘与思考</h2>
+        <p class="pdesc">记录作品背后的制作过程与踩坑复盘，点击卡片可查看全文。</p>
+      </header>
+
+      <div class="blogGrid">
+        <button class="post" type="button" data-post="0">
+          <span class="pmeta">创作复盘 · 2026-12-10</span>
+          <h3>从一句提示词到一张成图：我的 AIGC 绘画流程</h3>
+          <p>做这 9 件作品时，我反复用到同一套流程：先定主体与氛围，再把画面拆成可调整的提示词，最后筛选与后期。</p>
+          <span class="more">阅读全文 →</span>
+        </button>
+        <button class="post" type="button" data-post="1">
+          <span class="pmeta">项目复盘 · 2026-11-28</span>
+          <h3>三视图为什么难：新中式服饰设定复盘</h3>
+          <p>要让人物在正面、侧面、背面都保持一致，比单张成图难得多。分享我在配色与结构描述上的调整记录。</p>
+          <span class="more">阅读全文 →</span>
+        </button>
+        <button class="post" type="button" data-post="2">
+          <span class="pmeta">创作手记 · 2026-11-15</span>
+          <h3>BJD 娃娃海报：如何用拼贴讲一个故事</h3>
+          <p>一张拼贴海报由多张画面组成，如何让它们看起来属于同一个世界？我在配色统一和排版顺序上的尝试。</p>
+          <span class="more">阅读全文 →</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 联系方式 / 页脚 -->
+  <section class="panel" id="contact" aria-label="联系方式">
+    <div class="wrap">
+      <header class="phead">
+        <span class="kicker">07 / 联系方式</span>
+        <div class="bigLine">这是我的课程作品集<br>欢迎<em>交流与指正</em>。</div>
+      </header>
+
+      <div class="contactTop">
+        <div class="contactList">
+          <div class="cRow">
+            <div><span class="k">邮箱</span><span class="v" id="mailVal">1291795191@qq.com</span></div>
+            <button class="copyBtn" type="button" data-copy="1291795191@qq.com">复制邮箱</button>
+          </div>
+          <div class="cRow">
+            <div><span class="k">微信</span><span class="v" id="wxVal">GDJHSJHS</span></div>
+            <button class="copyBtn" type="button" data-copy="GDJHSJHS">复制微信号</button>
+          </div>
+          <div class="cRow">
+            <div><span class="k">课程</span><span class="v">AIGC 数字资源开发</span></div>
+          </div>
+          <div class="cRow">
+            <div><span class="k">身份</span><span class="v">数字媒体技术 · 大二在读</span></div>
+          </div>
+          <div class="socials" aria-label="社交平台">
+            <a href="mailto:1291795191@qq.com" aria-label="邮箱" title="邮箱">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>
+            </a>
+            <button type="button" data-copy="GDJHSJHS" aria-label="微信" title="微信：GDJHSJHS">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-4 3v-3H4z"/><path d="M8.5 10h7"/></svg>
+            </button>
+            <button type="button" data-link="社交平台" aria-label="小红书" title="小红书">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-7-3.2L5 20z"/></svg>
+            </button>
+            <button type="button" data-link="社交平台" aria-label="站酷" title="站酷">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14c1.2 1.2 2.5 1.8 4 1.8s2.8-.6 4-1.8"/><path d="M8.5 9h.01M15.5 9h.01"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <aside class="contactCard">
+          <h4>作品目录</h4>
+          <ul>
+            <li>共 9 件作品：3D 角色 4 件、插画 3 件、角色设定 2 件</li>
+            <li>3D 角色：BJD 娃娃拼贴、黑灰系少女、纯白风尚、波点名伶</li>
+            <li>插画：鸟巢喂食、万圣节森林、村庄小狗</li>
+            <li>角色设定：新中式三视图、极简灰调少女</li>
+          </ul>
+        </aside>
+      </div>
+
+      <div class="contactBottom">
+        <div>
+          <h4 class="subH">关于联系</h4>
+          <p class="pdesc" style="margin-top:0">课程交流、作品建议或合作咨询都可以通过邮箱、微信联系我；也可以填写右侧表单，提交后会打开你的邮件客户端。</p>
+        </div>
+        <div>
+          <h4 class="subH">在线联系表单</h4>
+          <form class="cform" id="contactForm" novalidate>
+            <div class="frow">
+              <input type="text" id="cfName" name="name" placeholder="你的姓名" autocomplete="name">
+              <input type="email" id="cfMail" name="email" placeholder="你的邮箱" autocomplete="email">
+            </div>
+            <textarea id="cfMsg" name="message" placeholder="想说的话（课程交流 / 作品建议 / 合作咨询）"></textarea>
+            <div class="fmsg" id="cfTip" role="status"></div>
+            <button class="btn" type="submit"><span>发送留言</span></button>
+          </form>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <div class="fBrand">
+          <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="22" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2"/>
+            <circle cx="24" cy="24" r="7" fill="url(#sw)"/>
+          </svg>
+          <span>周彤 · AIGC 数字资源开发 个人作品集</span>
+        </div>
+        <div class="fnav">
+          <button type="button" data-go="0">首页</button>
+          <button type="button" data-go="1">作品案例</button>
+          <button type="button" data-go="2">关于我</button>
+          <button type="button" data-go="3">技能</button>
+          <button type="button" data-go="4">经历</button>
+          <button type="button" data-go="5">文章</button>
+          <button type="button" data-go="6">联系我</button>
+        </div>
+        <div class="socials" style="margin-top:0" aria-label="页脚社交链接">
+          <a href="mailto:1291795191@qq.com" aria-label="邮箱" title="邮箱">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>
+          </a>
+          <button type="button" data-copy="GDJHSJHS" aria-label="微信" title="微信：GDJHSJHS">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-4 3v-3H4z"/><path d="M8.5 10h7"/></svg>
+          </button>
+          <button type="button" data-link="社交平台" aria-label="小红书" title="小红书">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-7-3.2L5 20z"/></svg>
+          </button>
+          <button class="toTop" type="button" data-go="0" aria-label="回到顶部">回到顶部 &#8593;</button>
+        </div>
+        <div class="copy">© 2026 周彤 · AIGC 数字资源开发课程个人作品集</div>
+      </footer>
+    </div>
+  </section>
+</div>
+
+<!-- SECTION: 文章详情弹窗 -->
+<div class="modal" id="articleModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="backdrop" id="mBackdrop"></div>
+  <div class="modalCard">
+    <button class="mClose" type="button" id="mClose" aria-label="关闭文章">&#215;</button>
+    <div class="mMeta" id="mMeta"></div>
+    <h3 id="mTitle"></h3>
+    <div class="mBody" id="mBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+var RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+var $ = function(id){ return document.getElementById(id); };
+
+/* SECTION: 星域（150 颗暗星 + 18 颗亮星，各一组 box-shadow） */
+function starfield(el, count, blur, lo, hi){
+  var out = [], i, a;
+  for (i = 0; i < count; i++){
+    a = (lo + Math.random() * (hi - lo)).toFixed(3);
+    out.push((Math.random()*100).toFixed(2) + 'vw ' + (Math.random()*100).toFixed(2) +
+             'vh ' + blur + 'px 0 rgba(255,255,255,' + a + ')');
+  }
+  el.style.boxShadow = out.join(',');
+}
+starfield($('stA'), 150, 0, .05, .30);
+starfield($('stB'), 18, 1.2, .35, .70);
+
+/* SECTION: 作品数据（周彤上传的 9 件作品图片与对应介绍） */
+var CASES = [
+  {cat:'3D 角色', name:'少女心事 · BJD 娃娃拼贴海报', meta:'3D 角色 / 海报拼贴',
+   desc:'以 BJD 娃娃为主角的学院风拼贴海报，把樱花、教堂窗与夜晚烟花拼进同一组画面，用粉紫与暖黄营造甜美又有故事感的氛围。',
+   tags:['BJD 玩偶','海报拼贴','学院风','粉紫配色'],
+   alt:'粉紫色调的 BJD 娃娃学院风拼贴海报，樱花与烟花背景',
+   img:'https://agent.qianwen.com/uploads/52e75fdd6de57ab66310838266151391.jpeg'},
+  {cat:'插画',   name:'森林里的早餐时光',           meta:'插画 / 儿童绘本',
+   desc:'一只蓝色大鸟叼着毛毛虫停在鸟巢边，给张着嘴等待的雏鸟喂食。背景是青山、河流与蓝天，采用圆润线条和高饱和配色。',
+   tags:['儿童绘本','动物插画','清新配色','场景叙事'],
+   alt:'蓝色大鸟叼着毛毛虫在鸟巢边喂雏鸟，背景是青山与河流',
+   img:'https://agent.qianwen.com/uploads/495db766d73ac89710a5e9446bcba094.png'},
+  {cat:'3D 角色', name:'静读时刻 · 黑灰系少女',     meta:'3D 角色 / 全身像',
+   desc:'白底极简展示，黑色双丸子头配灰色针织背心、白衬衫与黑色百褶裙，一手捧书一手提银色手袋，突出材质和层次。',
+   tags:['3D 角色','学院风','黑白灰','全身像'],
+   alt:'黑白灰学院风 BJD 少女，双丸子头，手持书本与银色手袋',
+   img:'https://agent.qianwen.com/uploads/36716237fcec9f3ed22e0ffd53811d1e.png'},
+  {cat:'3D 角色', name:'纯白风尚 · 夏日穿搭',       meta:'3D 角色 / 真人写实',
+   desc:'超写实风格的女性全身像，白色一字肩短上衣搭配白色高筒靴，在浅灰背景前突出人物的肤色与发色。',
+   tags:['3D 角色','真人写实','时尚穿搭','极简背景'],
+   alt:'穿白色一字肩短上衣与白色高筒靴的长发女性全身像',
+   img:'https://agent.qianwen.com/uploads/b3efd814e6d4a7ca985bdf3b949f6846.png'},
+  {cat:'3D 角色', name:'波点圆舞曲 · 复古名伶',     meta:'3D 角色 / 时尚插画',
+   desc:'金发女性身穿黑白波点抹胸蓬蓬裙，胸前系着巨大的黑色蝴蝶结飘带，黑白撞色搭配金色头发，复古又优雅。',
+   tags:['3D 角色','时尚插画','波点','复古名伶'],
+   alt:'金发女性穿黑白波点蓬蓬礼服裙，胸前系着大蝴蝶结',
+   img:'https://agent.qianwen.com/uploads/22637555f3964cf7f6b27be3363679c6.png'},
+  {cat:'插画',   name:'万圣夜惊魂 · 古林南瓜灯',    meta:'插画 / 暗黑奇幻',
+   desc:'暗黑奇幻风格的万圣节场景：发光南瓜灯挂在老树上，乌鸦停在枝头，树下是刻有骷髅的墓碑与散落的头骨，冷暖对比强烈。',
+   tags:['插画','暗黑奇幻','万圣节','冷暖对比'],
+   alt:'老树上挂着发光的南瓜灯与乌鸦，树下是墓碑与散落的头骨',
+   img:'https://agent.qianwen.com/uploads/0d7fbe3e740d78289d6a01cba932577f.png'},
+  {cat:'插画',   name:'田园萌宠 · 抱骨头的小狗',    meta:'插画 / 扁平矢量',
+   desc:'扁平化矢量插画：棕色小狗趴在草地上抱着大骨头，身旁是红色食盆，远处是木栅栏与茅草屋村庄，色调温暖明亮。',
+   tags:['插画','扁平矢量','萌宠','田园风'],
+   alt:'棕色卡通小狗趴在草地上抱着大骨头，旁边是红色食盆与村庄木栅栏',
+   img:'https://agent.qianwen.com/uploads/78a0d8ba498271564cbb6a1379c3307a.png'},
+  {cat:'角色设定', name:'东方雅韵 · 新中式三视图',  meta:'角色设定 / 三视图',
+   desc:'改良式旗袍风格的角色三视图：白色刺绣无袖立领上衣配银灰缎面长裙，分别展示正面、侧面与背面的服装结构。',
+   tags:['角色设定','三视图','新中式','服装设计'],
+   alt:'新中式旗袍风格女性角色的正、侧、背三视图，白色刺绣上衣配银灰长裙',
+   img:'https://agent.qianwen.com/uploads/3f1e01fb2095c94a8c0f4ce9e75533c2.png'},
+  {cat:'角色设定', name:'极简灰调 · 虚拟少女穿搭',  meta:'角色设定 / 全身像',
+   desc:'灰色条纹针织开衫内搭白 T，深灰百褶短裙配白色堆堆袜与黑色厚底乐福鞋，整体低饱和冷色调，呈现干净的学院感。',
+   tags:['角色设定','虚拟少女','学院风','灰调'],
+   alt:'灰色针织开衫配深灰百褶裙、白色堆堆袜与黑色乐福鞋的虚拟少女',
+   img:'https://agent.qianwen.com/uploads/aa2af943dfdac9c137dd043295a0e91d.png'}
+];
+
+/* SECTION: 卡片内容 */
+function cardHTML(c, idx, showText){
+  return '<img alt="' + (c.alt || '') + '" data-src="' + c.img + '">'
+    + '<div class="scrim"></div>'
+    + '<div class="edge"></div>'
+    + (showText ? '<span class="ctag">' + c.cat + '</span>'
+        + '<div class="cname">' + c.name + '</div>'
+        + '<div class="cidx">' + (idx < 9 ? '0' : '') + (idx + 1) + '</div>' : '');
+}
+
+function hydrateImages(scope){
+  var list = scope.querySelectorAll('img[data-src]'), i, img;
+  for (i = 0; i < list.length; i++){
+    img = list[i];
+    if (img.dataset.done) continue;
+    img.dataset.done = '1';
+    img.addEventListener('error', function(){
+      this.style.display = 'none';
+      var c = this.closest ? this.closest('.card') : null;
+      if (c) c.classList.add('broken');
+    });
+    img.src = img.dataset.src;
+  }
+}
+hydrateImages(document);
+
+/* SECTION: 3D 环轮
+   37 张卡片贴在半径 R=891 的圆柱上，相机位于环心，perspective=891，步进 360/37°，
+   超过 42° 的背面卡片剔除。x = R·sin a，z = R·(1−cos a)，rotateY(−a) 让每张卡正对镜头。
+   mode='spin' 连续旋转；mode='snap' 由 target 缓动吸附到聚焦卡片。 */
+var R = 891, STEP = 360 / 37, CULL = 42, N = 37;
+
+function buildRing(root, list, showText){
+  var cards = [], i, el;
+  root.innerHTML = '';
+  for (i = 0; i < N; i++){
+    el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = cardHTML(list[i % list.length], i % list.length, showText);
+    root.appendChild(el);
+    cards.push(el);
+  }
+  hydrateImages(root);
+  return cards;
+}
+
+function placeRing(cards, phase){
+  var i, a, r, c, s;
+  for (i = 0; i < cards.length; i++){
+    a = ((i * STEP + phase) % 360 + 540) % 360 - 180;
+    s = cards[i].style;
+    if (Math.abs(a) > CULL){ s.visibility = 'hidden'; continue; }
+    s.visibility = 'visible';
+    r = a * Math.PI / 180; c = Math.cos(r);
+    s.transform = 'translate3d(' + (R * Math.sin(r)).toFixed(2) + 'px,0,' +
+                  (R * (1 - c)).toFixed(2) + 'px) rotateY(' + (-a).toFixed(3) + 'deg)';
+    s.filter = 'brightness(' + (0.84 + 0.5 * (1 / c - 1)).toFixed(3) + ')';
+  }
+}
+
+/* 首屏头图由 16:9 主视觉替代，不再构建首屏环轮 */
+var heroCards = [], heroPhase = -2;
+
+/* 作品案例环轮：吸附 + 自动轮播 + 左右切换 + 分类筛选 */
+var worksRoot = $('ringWorks'), worksCards = [], worksList = CASES.slice();
+var focus = 0, curPhase = 0, tgtPhase = 0, autoTimer = null, worksVisible = false;
+
+function worksBuild(list){
+  worksList = list.length ? list : CASES;
+  worksCards = buildRing(worksRoot, worksList, true);
+  focus = 0; curPhase = 0; tgtPhase = 0;
+  placeRing(worksCards, curPhase);
+  syncCase();
+}
+function syncCase(){
+  var c = worksList[focus % worksList.length];
+  $('caseNo').textContent = (focus % worksList.length + 1 < 10 ? '0' : '') + (focus % worksList.length + 1);
+  $('caseTitle').textContent = c.name;
+  $('caseMeta').textContent = c.meta;
+  $('caseDesc').textContent = c.desc || '';
+  var tagBox = $('caseTags');
+  tagBox.innerHTML = '';
+  (c.tags || []).forEach(function(t){
+    var sp = document.createElement('span');
+    sp.textContent = t;
+    tagBox.appendChild(sp);
+  });
+  var link = $('caseLink');
+  if (link){
+    link.href = c.img;
+    link.setAttribute('aria-label', '查看「' + c.name + '」原图');
+  }
+  var cards = worksCards, i, a, best = 0, bestAbs = 999;
+  /* 高亮最接近正面的卡片 */
+  for (i = 0; i < cards.length; i++){
+    a = ((i * STEP + tgtPhase) % 360 + 540) % 360 - 180;
+    if (Math.abs(a) < bestAbs){ bestAbs = Math.abs(a); best = i; }
+  }
+  for (i = 0; i < cards.length; i++) cards[i].style.outline = 'none';
+  if (cards[best]) cards[best].style.outline = 'none';
+}
+function stepCase(dir){
+  focus = (focus + dir + N) % N;
+  tgtPhase = -focus * STEP;
+  syncCase();
+  restartAuto();
+}
+function restartAuto(){
+  if (autoTimer) clearInterval(autoTimer);
+  autoTimer = setInterval(function(){
+    if (!worksVisible || RM.matches) return;
+    focus = (focus + 1) % N;
+    tgtPhase = -focus * STEP;
+    syncCase();
+  }, 4600);
+}
+worksBuild(CASES);
+restartAuto();
+
+$('prevCase').addEventListener('click', function(){ stepCase(-1); });
+$('nextCase').addEventListener('click', function(){ stepCase(1); });
+
+/* 点击卡片：把该卡转到正面 */
+worksRoot.addEventListener('click', function(e){
+  var card = e.target.closest ? e.target.closest('.card') : null;
+  if (!card) return;
+  var idx = worksCards.indexOf(card);
+  if (idx < 0) return;
+  focus = idx % N;
+  tgtPhase = -focus * STEP;
+  syncCase();
+  restartAuto();
+});
+
+/* 分类筛选：重建环轮 */
+$('chips').addEventListener('click', function(e){
+  var btn = e.target.closest ? e.target.closest('.chip') : null;
+  if (!btn) return;
+  Array.prototype.forEach.call(this.children, function(b){ b.classList.toggle('on', b === btn); });
+  var f = btn.dataset.filter;
+  worksBuild(f === '全部' ? CASES : CASES.filter(function(c){ return c.cat === f; }));
+  restartAuto();
+});
+
+/* 统一渲染循环：首屏常转，作品环吸附 + 自动轮播 */
+var lastT = 0;
+function tick(t){
+  if (!lastT) lastT = t;
+  var dt = Math.min((t - lastT) / 1000, .1);
+  lastT = t;
+  if (heroCards.length){
+    if (!RM.matches) heroPhase -= 1.9 * dt;
+    placeRing(heroCards, heroPhase);
+  }
+  /* 缓动吸附（与帧率无关的指数趋近） */
+  var d = tgtPhase - curPhase;
+  curPhase += d * Math.min(1, dt * 6);
+  placeRing(worksCards, curPhase);
+  requestAnimationFrame(tick);
+}
+document.addEventListener('visibilitychange', function(){ lastT = 0; });
+requestAnimationFrame(tick);
+
+/* SECTION: 模块切换（导航 / 方向键 / 指示点 / 页脚链接） */
+var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+var goBtns = Array.prototype.slice.call(document.querySelectorAll('[data-go]'));
+var dotsBox = $('dots');
+var curIdx = 0;
+
+panels.forEach(function(p, i){
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('aria-label', '切换到' + p.getAttribute('aria-label'));
+  b.innerHTML = '<i></i>';
+  b.addEventListener('click', function(){ go(i); });
+  dotsBox.appendChild(b);
+});
+var dotBtns = Array.prototype.slice.call(dotsBox.children);
+
+function go(idx, fromHash){
+  idx = Math.max(0, Math.min(panels.length - 1, idx));
+  curIdx = idx;
+  panels.forEach(function(p, i){
+    p.classList.toggle('active', i === idx);
+    p.setAttribute('aria-hidden', i === idx ? 'false' : 'true');
+  });
+  goBtns.forEach(function(b){
+    if (b.tagName === 'A') b.classList.toggle('on', +b.dataset.go === idx);
+  });
+  dotBtns.forEach(function(b, i){ b.classList.toggle('on', i === idx); });
+  worksVisible = idx === 1;
+  if (idx === 1){ syncCase(); restartAuto(); }
+  if (idx === 3) animateBars();
+  if (!fromHash){ try { history.replaceState(null, '', '#' + panels[idx].id); } catch(e){} }
+  closeMenu();
+  if (typeof closePost === 'function') closePost();
+  panels[idx].scrollTop = 0;
+}
+
+goBtns.forEach(function(b){
+  b.addEventListener('click', function(e){
+    e.preventDefault();
+    go(+b.dataset.go);
+  });
+});
+
+document.addEventListener('keydown', function(e){
+  if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown'){
+    e.preventDefault(); go(curIdx + 1);
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp'){
+    e.preventDefault(); go(curIdx - 1);
+  } else if (e.key === 'Home'){ go(0); } else if (e.key === 'End'){ go(panels.length - 1); }
+});
+
+/* SECTION: 技能条动画 */
+function animateBars(){
+  Array.prototype.forEach.call(document.querySelectorAll('#bars .barRow'), function(row, i){
+    var fill = row.querySelector('.barFill');
+    fill.style.width = '0%';
+    setTimeout(function(){ fill.style.width = row.dataset.v + '%'; }, 80 + i * 110);
+  });
+}
+
+/* SECTION: 移动端导航 */
+var nav = $('nav'), burger = $('burger');
+function closeMenu(){
+  if (!nav.classList.contains('open')) return;
+  nav.classList.remove('open');
+  burger.setAttribute('aria-expanded', 'false');
+}
+burger.addEventListener('click', function(){
+  var open = nav.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+document.addEventListener('click', function(e){
+  if (nav.classList.contains('open') && !nav.contains(e.target)) closeMenu();
+});
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && nav.classList.contains('open')){ closeMenu(); burger.focus(); }
+});
+$('navmenu').addEventListener('click', function(e){
+  var a = e.target.closest ? e.target.closest('a') : null;
+  if (a) closeMenu();
+});
+
+/* SECTION: 博客文章详情弹窗 */
+/* SECTION: 博客文章详情弹窗 */
+var POSTS = [
+  {meta:'创作复盘 · 2026-12-10', title:'从一句提示词到一张成图：我的 AIGC 绘画流程',
+   body:'做这 9 件作品时，我慢慢固定下来一套流程，梳理在这里方便自己复盘，也给同样在学 AIGC 的同学参考。\n\n第一步是定主体和氛围：比如「蓝色大鸟给雏鸟喂食、绘本插画、明快配色」，先把最重要的三件事写清楚，不急着堆细节。\n\n第二步是拆提示词：把主体、风格、光线、构图、画幅分开写，每次只改一个变量，这样才能知道是哪一个词起了作用。像拍娃娃海报时，我把「百褶裙、针织背心、樱花树」拆开反复试了几组，才找到合适的组合。\n\n第三步是筛选：同一个方向多生成几张，先看构图是否成立，再看细节和手部等容易出问题的地方，最后才考虑加后期。\n\n最后是后期整理：统一裁切比例、调整亮度和对比，让系列里的几张图看起来是一套东西。' },
+  {meta:'项目复盘 · 2026-11-28', title:'三视图为什么难：新中式服饰设定复盘',
+   body:'单张成图只要好看就行，但三视图不行——正面、侧面、背面必须像同一个人、同一套衣服。\n\n在做「东方雅韵」时，我遇到的问题主要有两个：一是服装结构在转身后容易变样，二是配色在不同角度下会漂移。\n\n我的做法是先固定不变量：在上衣和裙子的描述里明确「白色刺绣无袖立领」「银灰缎面长裙」，每个角度都保留这段描述，只改「正面 / 侧面 / 背面」这个视角词。\n\n配色漂移则靠限制背景和整体色调解决：统一用浅色背景，强调淡雅的白与银灰，减少多余颜色进入画面。\n\n这次练习让我意识到，做设定图更像写说明书，描述的稳定比华丽更重要。' },
+  {meta:'创作手记 · 2026-11-15', title:'BJD 娃娃海报：如何用拼贴讲一个故事',
+   body:'这张 BJD 娃娃拼贴海报由多张小画面组成，要让它们看起来属于同一个世界，我主要做了三件事。\n\n第一是统一配色：所有小图都压在粉色、淡紫和暖黄这三个颜色里，即使场景不同——樱花树下、教堂窗前、夜晚烟花——整体也不会散。\n\n第二是统一角色：保持同一个人偶的服装风格（学院风制服、蝴蝶结、针织衫），让观众一眼能认出这是同一个主角。\n\n第三是控制阅读顺序：视觉重心放在最大的那张画面，其他小图围绕它排列，像翻一本相册。\n\n拼贴最有趣的地方在于，单张图只是片段，组合在一起才形成故事。这也让我在后面的插画作业里更重视画面之间的联系。' }
+];
+var modal = $('articleModal');
+function openPost(i){
+  var p = POSTS[i];
+  if (!p) return;
+  $('mMeta').textContent = p.meta;
+  $('mTitle').textContent = p.title;
+  $('mBody').textContent = p.body;
+  modal.classList.add('on');
+  modal.setAttribute('aria-hidden', 'false');
+  $('mClose').focus();
+}
+function closePost(){
+  modal.classList.remove('on');
+  modal.setAttribute('aria-hidden', 'true');
+}
+Array.prototype.forEach.call(document.querySelectorAll('.post'), function(btn){
+  btn.addEventListener('click', function(){ openPost(+btn.dataset.post); });
+});
+$('mClose').addEventListener('click', closePost);
+$('mBackdrop').addEventListener('click', closePost);
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && modal.classList.contains('on')) closePost();
+});
+
+/* SECTION: 复制联系方式 + 气泡提示 */
+var toast = $('toast'), toastTimer = null;
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add('on');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toast.classList.remove('on'); }, 2000);
+}
+Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function(btn){
+  btn.addEventListener('click', function(){
+    var txt = btn.dataset.copy;
+    function done(){ showToast('已复制：' + txt); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done).catch(fallback);
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch(e){ showToast('请手动复制：' + txt); }
+/* SECTION: 在线联系表单（本地校验 + 唤起邮件客户端） */
+var contactForm = $('contactForm');
+if (contactForm){
+  contactForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = $('cfName').value.trim();
+    var mail = $('cfMail').value.trim();
+    var msg = $('cfMsg').value.trim();
+    var tip = $('cfTip');
+    if (!name){ tip.textContent = '请先填写你的姓名。'; $('cfName').focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){ tip.textContent = '请填写有效的邮箱地址。'; $('cfMail').focus(); return; }
+    if (!msg){ tip.textContent = '请填写想说的话。'; $('cfMsg').focus(); return; }
+    var body = '姓名：' + name + '\n邮箱：' + mail + '\n\n' + msg;
+    tip.textContent = '已为你唤起邮件客户端，也欢迎直接复制邮箱发送。';
+    window.location.href = 'mailto:1291795191@qq.com?subject=' + encodeURIComponent('来自作品集的留言 - ' + name)
+      + '&body=' + encodeURIComponent(body);
+  });
+}
+
+/* SECTION: 社交链接占位提示 */
+Array.prototype.forEach.call(document.querySelectorAll('[data-link]'), function(btn){
+  btn.addEventListener('click', function(){
+    showToast((btn.dataset.link || '社交平台') + '主页链接待补充：可在 index.html 中把按钮替换为你的主页地址');
+  });
+});
+
+      document.body.removeChild(ta);
+    }
+  });
+});
+
+/* SECTION: 初始化（支持 #hash 定位） */
+var start = panels.findIndex ? panels.findIndex(function(p){ return '#' + p.id === location.hash; }) : -1;
+if (start < 0){
+  var hidx = panels.map(function(p){ return '#' + p.id; }).indexOf(location.hash);
+  start = hidx;
+}
+go(start >= 0 ? start : 0, true);
+window.addEventListener('hashchange', function(){
+  var i = panels.map(function(p){ return '#' + p.id; }).indexOf(location.hash);
+  if (i >= 0 && i !== curIdx) go(i, true);
+});
+})();
+</script>
+</body>
+</html>
